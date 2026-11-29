@@ -592,6 +592,11 @@ export const translations = {
             retry: "Retry",
         },
         auth: {
+            google: {
+                action: "Continue with Google",
+                accountExists: "This email already has an account. Sign in with your existing password.",
+                failed: "Google sign-in failed. Please try again.",
+            },
             email: "Email",
             password: "Password",
             confirmPassword: "Confirm Password",
@@ -1302,6 +1307,11 @@ export const translations = {
             retry: "重试",
         },
         auth: {
+            google: {
+                action: "使用 Google 继续",
+                accountExists: "此邮箱已有账户，请使用原密码登录。",
+                failed: "Google 登录失败，请重试。",
+            },
             email: "邮箱",
             password: "密码",
             confirmPassword: "确认密码",
@@ -2056,6 +2066,11 @@ export const translations = {
             retry: "Reintentar",
         },
         auth: {
+            google: {
+                action: "Continuar con Google",
+                accountExists: "Este correo ya tiene una cuenta. Inicia sesión con tu contraseña actual.",
+                failed: "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
+            },
             email: "Correo electrónico",
             password: "Contraseña",
             confirmPassword: "Confirmar contraseña",

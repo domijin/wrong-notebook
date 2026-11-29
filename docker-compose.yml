@@ -32,6 +32,8 @@ services:
       # NEXTAUTH_URL 根据实际情况设置你的信息
       - NEXTAUTH_URL=${NEXTAUTH_URL:?Set the Tailscale HTTPS URL}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:?Set a random secret of at least 32 characters}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
     volumes:
       # Persist the SQLite database
       - ./data:/app/data

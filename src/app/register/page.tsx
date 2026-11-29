@@ -11,6 +11,7 @@ import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { RegisterRequest } from "@/types/api";
 import { AuthLanguagePicker } from "@/components/auth-language-picker";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -129,7 +130,8 @@ export default function RegisterPage() {
                         {t.auth?.register?.title || 'Create an Account'}
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                    <GoogleAuthButton />
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <label htmlFor="name" className="text-sm font-medium">

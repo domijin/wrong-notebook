@@ -1,11 +1,11 @@
 import { NextAuthOptions } from "next-auth"
-import { PrismaAdapter } from "@next-auth/prisma-adapter"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma"
 import { compare } from "bcryptjs"
 import { createLogger } from "@/lib/logger"
 import { consumeRateLimit, hasRateLimitCapacity } from "@/lib/rate-limit"
 import { clearFailures, clientIpFromHeaders, getLockout, recordFailure, throttleKeys } from "@/lib/login-throttle"
+import { allowGoogleSignIn, authAdapter, googleProvider } from "@/lib/google-auth"
 
 const logger = createLogger('auth');
 
@@ -23,7 +23,7 @@ export function globalLoginFailureBucket(clientIp: string | null): { key: string
 }
 
 export const authOptions: NextAuthOptions = {
-    adapter: PrismaAdapter(prisma),
+    adapter: authAdapter,
     session: {
         strategy: "jwt",
     },
@@ -31,6 +31,7 @@ export const authOptions: NextAuthOptions = {
     trustHost: true,
     pages: {
         signIn: "/login",
+        error: "/login",
     },
     // Force using a single cookie name to avoid HTTP/HTTPS mismatches in proxy environments
     // This allows running without NEXTAUTH_URL behind Cloudflare Tunnel
@@ -99,9 +100,9 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Account is disabled")
                 }
 
-                const isPasswordValid = await compare(credentials.password, user.password)
+                const isPasswordValid = await compare(credentials.password, user.password || DUMMY_PASSWORD_HASH)
 
-                if (!isPasswordValid) {
+                if (!user.password || !isPasswordValid) {
                     logger.debug('Invalid password');
                     await fail()
                     return null
@@ -120,7 +121,8 @@ export const authOptions: NextAuthOptions = {
                     authenticatedAt: Date.now(),
                 }
             }
-        })
+        }),
+        ...googleProvider(),
     ],
     // Enable debug messages in the console
     debug: process.env.NODE_ENV !== 'production',
@@ -136,6 +138,10 @@ export const authOptions: NextAuthOptions = {
         }
     },
     callbacks: {
+        async signIn({ account, profile }) {
+            if (account?.provider !== "google") return true;
+            return allowGoogleSignIn(account.providerAccountId, profile);
+        },
         async session({ session, token }) {
             logger.debug({ userId: token.id }, 'Session callback');
             return {

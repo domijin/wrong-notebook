@@ -631,6 +631,11 @@
     "retry": "Reintentar"
   },
   "auth": {
+    "google": {
+      "action": "Continuar con Google",
+      "accountExists": "Este correo ya tiene una cuenta. Inicia sesión con tu contraseña actual.",
+      "failed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
+    },
     "email": "Correo electrónico",
     "password": "Contraseña",
     "confirmPassword": "Confirmar contraseña",

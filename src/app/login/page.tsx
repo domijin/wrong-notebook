@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AuthLanguagePicker } from "@/components/auth-language-picker";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -54,7 +55,8 @@ export default function LoginPage() {
                         {t.auth?.login?.title || 'Login'}
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                    <GoogleAuthButton />
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <label htmlFor="email" className="text-sm font-medium">

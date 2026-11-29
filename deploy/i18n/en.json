@@ -587,6 +587,11 @@
     "retry": "Retry"
   },
   "auth": {
+    "google": {
+      "action": "Continue with Google",
+      "accountExists": "This email already has an account. Sign in with your existing password.",
+      "failed": "Google sign-in failed. Please try again."
+    },
     "email": "Email",
     "password": "Password",
     "confirmPassword": "Confirm Password",
