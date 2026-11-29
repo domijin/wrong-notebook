@@ -612,6 +612,9 @@
     "register": {
       "title": "注册新账号",
       "passwordMismatch": "两次密码不一致",
+      "passwordTooShort": "密码至少需要 12 个字符。",
+      "passwordTooLong": "密码不能超过 72 字节。",
+      "passwordTooWeak": "请选择更难猜的密码，例如用几个不相关的词组成一句口令。",
       "emailExists": "该邮箱已被注册",
       "success": "注册成功！请登录",
       "failed": "注册失败",

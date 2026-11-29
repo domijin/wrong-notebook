@@ -8,19 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { AuthLanguagePicker } from "@/components/auth-language-picker";
 
 export default function LoginPage() {
     const router = useRouter();
-    const { t, language } = useLanguage();
+    const { t } = useLanguage();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
+    const [error, setError] = useState<"tooManyAttempts" | "failed" | "error" | null>(null);
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
-        setError("");
+        setError(null);
 
         try {
             const result = await signIn("credentials", {
@@ -30,15 +31,15 @@ export default function LoginPage() {
             });
 
             if (result?.error === 'TooManyAttempts') {
-                setError(t.auth?.login?.tooManyAttempts || '登录失败次数过多，账号已被暂时锁定，请稍后再试');
+                setError("tooManyAttempts");
             } else if (result?.error) {
-                setError(t.auth?.login?.failed || 'Login failed');
+                setError("failed");
             } else {
                 router.push("/");
                 router.refresh();
             }
         } catch (error) {
-            setError(t.auth?.login?.error || 'An error occurred');
+            setError("error");
         } finally {
             setLoading(false);
         }
@@ -48,6 +49,7 @@ export default function LoginPage() {
         <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
+                    <AuthLanguagePicker />
                     <CardTitle className="text-2xl text-center">
                         {t.auth?.login?.title || 'Login'}
                     </CardTitle>
@@ -81,7 +83,7 @@ export default function LoginPage() {
                             />
                         </div>
                         {error && (
-                            <div className="text-red-500 text-sm text-center">{error}</div>
+                            <div className="text-red-500 text-sm text-center">{t.auth.login[error]}</div>
                         )}
                         <Button type="submit" className="w-full" disabled={loading}>
                             {loading

@@ -617,6 +617,9 @@ export const translations = {
             register: {
                 title: "Create an Account",
                 passwordMismatch: "Passwords do not match",
+                passwordTooShort: "Password must be at least 12 characters.",
+                passwordTooLong: "Password must be no more than 72 bytes.",
+                passwordTooWeak: "Choose a harder-to-guess password, such as a few unrelated words.",
                 emailExists: "User with this email already exists",
                 success: "Registration successful! Please login",
                 failed: "Registration failed",
@@ -1324,6 +1327,9 @@ export const translations = {
             register: {
                 title: "注册新账号",
                 passwordMismatch: "两次密码不一致",
+                passwordTooShort: "密码至少需要 12 个字符。",
+                passwordTooLong: "密码不能超过 72 字节。",
+                passwordTooWeak: "请选择更难猜的密码，例如用几个不相关的词组成一句口令。",
                 emailExists: "该邮箱已被注册",
                 success: "注册成功！请登录",
                 failed: "注册失败",
@@ -2075,6 +2081,9 @@ export const translations = {
             register: {
                 title: "Crear una cuenta",
                 passwordMismatch: "Las contraseñas no coinciden",
+                passwordTooShort: "La contraseña debe tener al menos 12 caracteres.",
+                passwordTooLong: "La contraseña no puede superar los 72 bytes.",
+                passwordTooWeak: "Elige una contraseña más difícil de adivinar, por ejemplo, varias palabras sin relación.",
                 emailExists: "Ya existe un usuario con este correo electrónico",
                 success: "¡Registro correcto! Inicia sesión",
                 failed: "Error en el registro",

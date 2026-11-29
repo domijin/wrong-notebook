@@ -612,6 +612,9 @@
     "register": {
       "title": "Create an Account",
       "passwordMismatch": "Passwords do not match",
+      "passwordTooShort": "Password must be at least 12 characters.",
+      "passwordTooLong": "Password must be no more than 72 bytes.",
+      "passwordTooWeak": "Choose a harder-to-guess password, such as a few unrelated words.",
       "emailExists": "User with this email already exists",
       "success": "Registration successful! Please login",
       "failed": "Registration failed",

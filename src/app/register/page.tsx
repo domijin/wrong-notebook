@@ -8,19 +8,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, ApiError } from "@/lib/api-client";
 import { RegisterRequest } from "@/types/api";
+import { AuthLanguagePicker } from "@/components/auth-language-picker";
 
 export default function RegisterPage() {
     const router = useRouter();
-    const { t, language } = useLanguage();
+    const { t } = useLanguage();
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [educationStage, setEducationStage] = useState("junior_high");
     const [enrollmentYear, setEnrollmentYear] = useState("2025");
-    const [error, setError] = useState("");
+    const [error, setError] = useState<
+        "passwordMismatch" | "emailExists" | "passwordTooShort" | "passwordTooLong" | "passwordTooWeak" | "disabledMessage" | "failed" | null
+    >(null);
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -44,11 +47,11 @@ export default function RegisterPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
-        setError("");
+        setError(null);
 
         // 验证两次密码是否一致
         if (password !== confirmPassword) {
-            setError(t.auth?.register?.passwordMismatch || 'Passwords do not match');
+            setError("passwordMismatch");
             setLoading(false);
             return;
         }
@@ -64,14 +67,16 @@ export default function RegisterPage() {
 
             alert(t.auth?.register?.success || 'Registration successful! Please login');
             router.push("/login");
-        } catch (error: any) {
-            let errorMsg = error.data?.message;
-            if (errorMsg === 'User with this email already exists') {
-                errorMsg = t.auth?.register?.emailExists || errorMsg;
-            } else {
-                errorMsg = errorMsg || (t.auth?.register?.failed || 'Registration failed');
+        } catch (error) {
+            if (error instanceof ApiError) {
+                const data = error.data as { code?: string } | null;
+                if (error.status === 409) return setError("emailExists");
+                if (error.status === 403) return setError("disabledMessage");
+                if (data?.code === "password_too_short") return setError("passwordTooShort");
+                if (data?.code === "password_too_long") return setError("passwordTooLong");
+                if (data?.code === "password_too_weak") return setError("passwordTooWeak");
             }
-            setError(errorMsg);
+            setError("failed");
         } finally {
             setLoading(false);
         }
@@ -92,6 +97,7 @@ export default function RegisterPage() {
             <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
                 <Card className="w-full max-w-md">
                     <CardHeader>
+                        <AuthLanguagePicker />
                         <CardTitle className="text-2xl text-center">
                             {t.auth?.register?.disabled || 'Registration Disabled'}
                         </CardTitle>
@@ -118,6 +124,7 @@ export default function RegisterPage() {
         <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
+                    <AuthLanguagePicker />
                     <CardTitle className="text-2xl text-center">
                         {t.auth?.register?.title || 'Create an Account'}
                     </CardTitle>
@@ -251,7 +258,7 @@ export default function RegisterPage() {
                             />
                         </div>
                         {error && (
-                            <div className="text-red-500 text-sm text-center">{error}</div>
+                            <div className="text-red-500 text-sm text-center">{t.auth.register[error]}</div>
                         )}
                         <Button type="submit" className="w-full" disabled={loading}>
                             {loading

@@ -656,6 +656,9 @@
     "register": {
       "title": "Crear una cuenta",
       "passwordMismatch": "Las contraseñas no coinciden",
+      "passwordTooShort": "La contraseña debe tener al menos 12 caracteres.",
+      "passwordTooLong": "La contraseña no puede superar los 72 bytes.",
+      "passwordTooWeak": "Elige una contraseña más difícil de adivinar, por ejemplo, varias palabras sin relación.",
       "emailExists": "Ya existe un usuario con este correo electrónico",
       "success": "¡Registro correcto! Inicia sesión",
       "failed": "Error en el registro",
