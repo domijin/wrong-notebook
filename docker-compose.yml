@@ -12,6 +12,9 @@ services:
       dockerfile: Dockerfile
     container_name: wrong-notebook
     restart: always
+    # Shares its host with openstock (OCI A1); cap it like openstock's services so a leak
+    # here can't starve them. Peak seen 2026-12-04: ~91 MB.
+    mem_limit: ${WRONG_NOTEBOOK_MEM_LIMIT:-1024m}
     ports:
       - "127.0.0.1:3000:3000"
     # Use Tailscale Serve to proxy https://<machine>.<tailnet>.ts.net to localhost:3000.
@@ -47,6 +50,7 @@ services:
     container_name: wrong-notebook-tunnel
     profiles: ["tunnel"]
     restart: always
+    mem_limit: ${WRONG_NOTEBOOK_TUNNEL_MEM_LIMIT:-128m}  # peak seen ~58 MB
     # Run as the host user that owns ./cloudflared so the credentials file can stay 0600.
     user: "${CLOUDFLARED_UID:-65532}"
     command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
