@@ -107,16 +107,16 @@ export function LandingPage({
     const renderCell = (state: CellState, isUs: boolean) => {
         if (state === "yes") {
             return (
-                <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
-                        isUs
-                            ? "bg-[var(--sn-brand-soft)] text-[var(--sn-brand-ink)]"
-                            : "bg-[var(--sn-up-soft)]/50 text-[var(--sn-up)]"
-                    }`}
-                >
-                    <Check className="size-3.5" aria-hidden />
-                    {l.compare.yes}
-                </span>
+                    <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
+                            isUs
+                                ? "bg-[var(--sn-brand-soft)] text-[var(--sn-brand-ink)]"
+                                : "bg-[var(--sn-up-soft)] text-[var(--sn-up)]"
+                        }`}
+                    >
+                        <Check className="size-3.5" aria-hidden />
+                        {l.compare.yes}
+                    </span>
             );
         }
         if (state === "partial") {
@@ -137,7 +137,7 @@ export function LandingPage({
 
     return (
         <div className="sn-landing">
-            <header className="sticky top-0 z-40 border-b border-[var(--sn-line)]/50 bg-[var(--sn-page)]/85 backdrop-blur-md">
+            <header className="sticky top-0 z-40 border-b border-[var(--sn-line)]/75 bg-white/88 backdrop-blur-md">
                 <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-3 sm:gap-5 sm:px-5">
                     <Link href="/" aria-label={brandName} className="shrink-0">
                         <BrandMark name={brandName} compact />
@@ -158,7 +158,7 @@ export function LandingPage({
                             <>
                                 <Link
                                     href="/login"
-                                    className="sn-btn h-9 px-3 text-[var(--sn-muted)] hover:bg-white/5 hover:text-[var(--sn-text)]"
+                                    className="sn-btn h-9 px-3 text-[var(--sn-muted)] hover:bg-black/5 hover:text-[var(--sn-text)]"
                                 >
                                     {l.nav.signIn}
                                 </Link>
@@ -182,7 +182,7 @@ export function LandingPage({
                                         key={code}
                                         value={code}
                                         lang={code === "zh" ? "zh-CN" : code}
-                                        className="bg-[#232220] text-[#f3f2ee]"
+                                        className="bg-white text-zinc-900"
                                     >
                                         {LANGUAGE_NATIVE_NAMES[code]}
                                     </option>
@@ -197,7 +197,7 @@ export function LandingPage({
                 {/* Hero */}
                 <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1fr)_420px]">
                     <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--sn-line)] bg-[var(--sn-card)] px-3 py-1 text-[12px] font-medium text-[var(--sn-muted)]">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--sn-line)] bg-[var(--sn-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--sn-muted)]">
                             <span className="sn-live-dot" aria-hidden />
                             <span>{l.hero.status}</span>
                         </div>
@@ -244,7 +244,7 @@ export function LandingPage({
                             {l.hero.providersNote}
                         </p>
 
-                        <div className="mt-8 flex max-w-xl items-start gap-3 rounded-[14px] border border-[var(--sn-line)] bg-[var(--sn-card)] p-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.05)]">
+                        <div className="mt-8 flex max-w-xl items-start gap-3 rounded-[14px] border border-[var(--sn-line)] bg-[var(--sn-canvas)] p-4">
                             <span className="grid size-7 flex-none place-items-center rounded-full bg-[var(--sn-brand-soft)] text-[var(--sn-brand-ink)]">
                                 <Lock className="size-3.5" aria-hidden />
                             </span>

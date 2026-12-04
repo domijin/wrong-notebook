@@ -1,32 +1,32 @@
 /*
- * Scoped OpenStock "dashboard-craft" design tokens & primitives for the public landing page.
- * Two hues carry the surface: warm neutral (hue 95) and mint teal accent (hue 176).
+ * Scoped OpenStock "dashboard-craft" design tokens & primitives for the public landing page,
+ * tuned to Study Note's clean white surface scheme with high-contrast teal accent (hue 176).
  * Scoped strictly under .sn-landing so authenticated workspace & print styles stay intact.
  */
 .sn-landing {
-    --sn-page: oklch(0.13 0.006 95);
-    --sn-side: oklch(0.165 0.007 95);
-    --sn-frame: oklch(0.185 0.007 95);
-    --sn-canvas: oklch(0.205 0.007 95);
-    --sn-card: oklch(0.235 0.008 95);
-    --sn-hover: oklch(0.27 0.008 95);
-    --sn-line: oklch(0.29 0.008 95);
-    --sn-line-strong: oklch(0.36 0.01 95);
-    --sn-text: oklch(0.95 0.006 95);
-    --sn-muted: oklch(0.74 0.012 95);
-    --sn-faint: oklch(0.62 0.012 95);
+    --sn-page: #ffffff;
+    --sn-side: oklch(0.96 0.003 95);
+    --sn-frame: oklch(0.968 0.003 95);
+    --sn-canvas: oklch(0.985 0.002 95);
+    --sn-card: #ffffff;
+    --sn-hover: oklch(0.95 0.004 95);
+    --sn-line: oklch(0.91 0.005 95);
+    --sn-line-strong: oklch(0.84 0.007 95);
+    --sn-text: oklch(0.17 0.008 95);
+    --sn-muted: oklch(0.44 0.012 95);
+    --sn-faint: oklch(0.56 0.012 95);
 
-    --sn-brand: oklch(0.80 0.13 176);
-    --sn-brand-strong: oklch(0.72 0.12 176);
-    --sn-brand-ink: oklch(0.85 0.12 176);
-    --sn-brand-soft: oklch(0.31 0.05 176);
-    --sn-on-brand: oklch(0.22 0.04 176);
+    --sn-brand: oklch(0.55 0.125 176);
+    --sn-brand-strong: oklch(0.48 0.125 176);
+    --sn-brand-ink: oklch(0.45 0.12 176);
+    --sn-brand-soft: oklch(0.945 0.035 176);
+    --sn-on-brand: #ffffff;
 
-    --sn-up: oklch(0.70 0.164 150);
-    --sn-up-soft: oklch(0.30 0.055 150);
-    --sn-down: oklch(0.70 0.162 25);
-    --sn-down-soft: oklch(0.30 0.055 25);
-    --sn-warn: oklch(0.76 0.119 70);
+    --sn-up: oklch(0.48 0.145 150);
+    --sn-up-soft: oklch(0.945 0.04 150);
+    --sn-down: oklch(0.54 0.18 25);
+    --sn-down-soft: oklch(0.955 0.032 25);
+    --sn-warn: oklch(0.58 0.145 68);
 
     --sn-ui-ease: cubic-bezier(0.2, 0, 0, 1);
 
@@ -37,7 +37,7 @@
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: dark;
+    color-scheme: light;
 }
 
 .sn-landing h1,
@@ -63,7 +63,7 @@
     color: var(--sn-faint);
 }
 
-/* Signature OpenStock hatch shell */
+/* Signature OpenStock hatch shell on light white surfaces */
 .sn-hatch {
     --shell-pad: 3px;
     --inner-r: 14px;
@@ -73,16 +73,16 @@
     padding: var(--shell-pad);
     border-radius: calc(var(--inner-r) + var(--shell-pad));
     background:
-        repeating-linear-gradient(-45deg, oklch(0.4 0.01 95 / 0.22) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(-45deg, oklch(0.80 0.008 95 / 0.42) 0 1px, transparent 1px 5px),
         var(--sn-frame);
-    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.035), 0 6px 18px oklch(0 0 0 / 0.22);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 0.05), 0 6px 18px oklch(0 0 0 / 0.04);
 }
 
 .sn-card {
     min-width: 0;
     border-radius: 14px;
     background: var(--sn-card);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0 0 0 / 0.25);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.03);
 }
 
 .sn-bento-ico {
@@ -109,7 +109,7 @@
 }
 
 .sn-nav-link:hover {
-    background: oklch(1 0 0 / 0.06);
+    background: oklch(0 0 0 / 0.045);
     color: var(--sn-text);
 }
 
@@ -134,16 +134,16 @@
 .sn-btn-primary {
     background: var(--sn-brand);
     color: var(--sn-on-brand);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 6px 18px oklch(0.8 0.13 176 / 0.18);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 6px 18px oklch(0.55 0.125 176 / 0.22);
 }
 
 .sn-btn-primary:hover {
-    background: var(--sn-brand-ink);
+    background: var(--sn-brand-strong);
 }
 
 .sn-btn-ghost {
     border: 1px solid var(--sn-line-strong);
-    background: transparent;
+    background: var(--sn-card);
     color: var(--sn-text);
 }
 
@@ -157,7 +157,7 @@
     height: 6px;
     border-radius: 999px;
     background: var(--sn-up);
-    box-shadow: 0 0 0 3px oklch(0.70 0.164 150 / 0.18);
+    box-shadow: 0 0 0 3px oklch(0.48 0.145 150 / 0.16);
 }
 
 /* Floated workspace browser-tab chrome */
@@ -166,7 +166,7 @@
     border-radius: 18px;
     background: var(--sn-side);
     padding: 3px;
-    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.05), 0 30px 80px oklch(0 0 0 / 0.55);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 0.07), 0 24px 64px oklch(0 0 0 / 0.09);
 }
 
 .sn-chrome-tab {
@@ -179,17 +179,18 @@
     border-radius: 12px 12px 0 0;
     font-size: 13px;
     font-weight: 600;
-    color: oklch(1 0 0 / 0.55);
+    color: var(--sn-faint);
     cursor: pointer;
     transition: background-color 150ms var(--sn-ui-ease), color 150ms var(--sn-ui-ease);
 }
 
 .sn-chrome-tab:hover:not(.is-active) {
-    background: oklch(1 0 0 / 0.06);
-    color: oklch(1 0 0 / 0.85);
+    background: oklch(0 0 0 / 0.045);
+    color: var(--sn-text);
 }
 
 .sn-chrome-tab.is-active {
     background: var(--sn-canvas);
     color: var(--sn-text);
+    box-shadow: 0 -1px 0 oklch(0 0 0 / 0.05);
 }

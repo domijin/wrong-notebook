@@ -48,7 +48,7 @@ export function WorkspacePreview() {
                 })}
                 <span
                     aria-hidden
-                    className="mb-1 ml-1 grid size-7 flex-none place-items-center rounded-lg text-white/50"
+                    className="mb-1 ml-1 grid size-7 flex-none place-items-center rounded-lg text-[var(--sn-faint)]"
                 >
                     <Plus className="size-4" />
                 </span>
@@ -101,7 +101,7 @@ export function WorkspacePreview() {
                                             {ins.previewItem1Meta}
                                         </p>
                                     </div>
-                                    <span className="shrink-0 rounded-full border border-[var(--sn-warn)]/40 bg-[var(--sn-warn)]/10 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--sn-warn)]">
+                                    <span className="shrink-0 rounded-full border border-[var(--sn-warn)]/35 bg-amber-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--sn-warn)]">
                                         {ins.previewItem1Status}
                                     </span>
                                 </div>
@@ -114,7 +114,7 @@ export function WorkspacePreview() {
                                             {ins.previewItem2Meta}
                                         </p>
                                     </div>
-                                    <span className="shrink-0 rounded-full border border-[var(--sn-up)]/40 bg-[var(--sn-up-soft)]/50 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--sn-up)]">
+                                    <span className="shrink-0 rounded-full border border-[var(--sn-up)]/30 bg-[var(--sn-up-soft)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--sn-up)]">
                                         {ins.previewItem2Status}
                                     </span>
                                 </div>
@@ -132,25 +132,25 @@ export function WorkspacePreview() {
                                         <p className="text-[14.5px] font-bold text-[var(--sn-text)]">{ins.previewGeoTitle}</p>
                                         <p className="mt-0.5 text-[12.5px] text-[var(--sn-faint)]">{ins.previewGeoSub}</p>
                                     </div>
-                                    <span className="rounded-full border border-[var(--sn-brand-ink)]/40 bg-[var(--sn-brand-soft)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--sn-brand-ink)]">
+                                    <span className="rounded-full border border-[var(--sn-brand-ink)]/25 bg-[var(--sn-brand-soft)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--sn-brand-ink)]">
                                         {ins.previewGeoBadge}
                                     </span>
                                 </div>
                                 <div className="rounded-[11px] border border-[var(--sn-line)] bg-[var(--sn-canvas)] p-3">
                                     <svg viewBox="0 0 320 130" className="h-[130px] w-full" aria-hidden>
-                                        <line x1="20" y1="108" x2="300" y2="108" stroke="oklch(0.36 0.01 95)" strokeWidth="1" strokeDasharray="3 3" />
-                                        <polygon points="155,20 55,108 265,108" fill="oklch(0.80 0.13 176 / 0.08)" stroke="oklch(0.85 0.12 176)" strokeWidth="1.8" />
-                                        <line x1="105" y1="64" x2="210" y2="64" stroke="oklch(0.76 0.119 70)" strokeWidth="1.8" strokeDasharray="4 3" />
-                                        <circle cx="155" cy="20" r="3.5" fill="oklch(0.85 0.12 176)" />
-                                        <circle cx="55" cy="108" r="3.5" fill="oklch(0.85 0.12 176)" />
-                                        <circle cx="265" cy="108" r="3.5" fill="oklch(0.85 0.12 176)" />
-                                        <circle cx="105" cy="64" r="3.5" fill="oklch(0.76 0.119 70)" />
-                                        <circle cx="210" cy="64" r="3.5" fill="oklch(0.76 0.119 70)" />
-                                        <text x="163" y="23" fill="oklch(0.95 0.006 95)" fontSize="11">A</text>
-                                        <text x="41" y="114" fill="oklch(0.95 0.006 95)" fontSize="11">B</text>
-                                        <text x="271" y="114" fill="oklch(0.95 0.006 95)" fontSize="11">C</text>
-                                        <text x="90" y="61" fill="oklch(0.76 0.119 70)" fontSize="11">D</text>
-                                        <text x="216" y="61" fill="oklch(0.76 0.119 70)" fontSize="11">E</text>
+                                        <line x1="20" y1="108" x2="300" y2="108" stroke="#d4d4d8" strokeWidth="1" strokeDasharray="3 3" />
+                                        <polygon points="155,20 55,108 265,108" fill="rgba(13, 148, 136, 0.08)" stroke="#0f766e" strokeWidth="1.8" />
+                                        <line x1="105" y1="64" x2="210" y2="64" stroke="#d97706" strokeWidth="1.8" strokeDasharray="4 3" />
+                                        <circle cx="155" cy="20" r="3.5" fill="#0f766e" />
+                                        <circle cx="55" cy="108" r="3.5" fill="#0f766e" />
+                                        <circle cx="265" cy="108" r="3.5" fill="#0f766e" />
+                                        <circle cx="105" cy="64" r="3.5" fill="#d97706" />
+                                        <circle cx="210" cy="64" r="3.5" fill="#d97706" />
+                                        <text x="163" y="23" fill="#18181b" fontSize="11" fontWeight="600">A</text>
+                                        <text x="41" y="114" fill="#18181b" fontSize="11" fontWeight="600">B</text>
+                                        <text x="271" y="114" fill="#18181b" fontSize="11" fontWeight="600">C</text>
+                                        <text x="90" y="61" fill="#b45309" fontSize="11" fontWeight="600">D</text>
+                                        <text x="216" y="61" fill="#b45309" fontSize="11" fontWeight="600">E</text>
                                     </svg>
                                 </div>
                                 <p className="text-[12.5px] text-[var(--sn-muted)]">{ins.previewGeoCaption}</p>

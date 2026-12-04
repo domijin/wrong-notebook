@@ -57,7 +57,7 @@ export function SampleMistakeCard() {
                                 onClick={() => setTab(key)}
                                 className={`h-8 rounded-[8px] px-2 text-[12px] font-semibold transition-colors cursor-pointer ${
                                     active
-                                        ? "bg-[var(--sn-card)] text-[var(--sn-text)] shadow-[inset_0_1px_0_oklch(1_0_0/0.06)]"
+                                        ? "bg-[var(--sn-card)] text-[var(--sn-text)] shadow-[0_1px_2px_oklch(0_0_0/0.08)]"
                                         : "text-[var(--sn-faint)] hover:text-[var(--sn-muted)]"
                                 }`}
                             >
@@ -75,13 +75,13 @@ export function SampleMistakeCard() {
                                 {s.problemText}
                             </p>
                         </div>
-                        <div className="rounded-[11px] border border-[var(--sn-down)]/30 bg-[var(--sn-down-soft)]/45 p-3.5">
+                        <div className="rounded-[11px] border border-[var(--sn-down)]/25 bg-[var(--sn-down-soft)] p-3.5">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--sn-down)]">
                                     <AlertCircle className="size-3.5" aria-hidden />
                                     {s.wrongLabel}
                                 </span>
-                                <span className="rounded-full border border-[var(--sn-down)]/35 px-2 py-0.5 text-[11px] font-semibold text-[var(--sn-down)]">
+                                <span className="rounded-full border border-[var(--sn-down)]/30 bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-[var(--sn-down)]">
                                     {s.wrongTag}
                                 </span>
                             </div>
@@ -98,7 +98,7 @@ export function SampleMistakeCard() {
                                 {s.diagnosisText}
                             </p>
                         </div>
-                        <div className="rounded-[11px] border border-[var(--sn-up)]/30 bg-[var(--sn-up-soft)]/40 p-3.5">
+                        <div className="rounded-[11px] border border-[var(--sn-up)]/25 bg-[var(--sn-up-soft)] p-3.5">
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--sn-up)]">
                                 <CheckCircle2 className="size-3.5" aria-hidden />
                                 {s.solutionLabel}
@@ -109,7 +109,7 @@ export function SampleMistakeCard() {
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
                             <span className="sn-kicker mr-1">{s.tagsLabel}:</span>
-                            <span className="rounded-md border border-[var(--sn-brand-ink)]/35 bg-[var(--sn-brand-soft)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--sn-brand-ink)]">
+                            <span className="rounded-md border border-[var(--sn-brand-ink)]/25 bg-[var(--sn-brand-soft)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--sn-brand-ink)]">
                                 {s.tag1}
                             </span>
                             <span className="rounded-md border border-[var(--sn-line)] bg-[var(--sn-canvas)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--sn-muted)]">
@@ -139,7 +139,7 @@ export function SampleMistakeCard() {
                             <span className="sn-mono text-[11.5px] text-[var(--sn-faint)]">x² − 7x + 10 = 0</span>
                         </div>
                         {showAnswer && (
-                            <div className="rounded-[11px] border border-[var(--sn-up)]/30 bg-[var(--sn-up-soft)]/40 p-3">
+                            <div className="rounded-[11px] border border-[var(--sn-up)]/25 bg-[var(--sn-up-soft)] p-3">
                                 <p className="sn-mono text-[13px] font-semibold text-[var(--sn-up)]">
                                     {s.practiceAnswer}
                                 </p>
