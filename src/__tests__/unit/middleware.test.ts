@@ -184,14 +184,16 @@ describe('middleware', () => {
             expect(middlewareModule.config.matcher.length).toBeGreaterThan(0);
         });
 
-        it('应该处理根路径', async () => {
+        it('应该允许未认证用户访问根路径落地页与 /welcome', async () => {
             vi.mocked(getToken).mockResolvedValue(null);
 
-            const req = new NextRequest('http://localhost:3000/');
-            const response = await middleware(req);
+            const homeReq = new NextRequest('http://localhost:3000/');
+            const homeResponse = await middleware(homeReq);
+            expect(homeResponse).toBeNull();
 
-            expect(response).not.toBeNull();
-            expect(response?.headers.get('location')).toContain('/login');
+            const welcomeReq = new NextRequest('http://localhost:3000/welcome');
+            const welcomeResponse = await middleware(welcomeReq);
+            expect(welcomeResponse).toBeNull();
         });
 
         it('应该处理嵌套路径', async () => {

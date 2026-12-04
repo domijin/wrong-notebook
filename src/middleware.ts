@@ -17,12 +17,16 @@ export async function middleware(req: NextRequest) {
         });
 
         const isAuth = !!token;
-        const isAuthPage = req.nextUrl.pathname.startsWith("/login") || req.nextUrl.pathname.startsWith("/register");
+        const isPublicLanding =
+            req.nextUrl.pathname === "/" || req.nextUrl.pathname === "/welcome";
+        const isAuthPage =
+            req.nextUrl.pathname.startsWith("/login") || req.nextUrl.pathname.startsWith("/register");
         const isAdminPage = req.nextUrl.pathname.startsWith("/admin");
 
         logger.debug({
             path: req.nextUrl.pathname,
             isAuth,
+            isPublicLanding,
             isAuthPage,
             hasToken: !!token,
             cookies: req.cookies.getAll().map(c => c.name)
@@ -34,6 +38,10 @@ export async function middleware(req: NextRequest) {
                 return NextResponse.redirect(new URL("/", req.url));
             }
             return null;
+        }
+
+        if (isPublicLanding) {
+            return isAuth ? undefined : null;
         }
 
         if (!isAuth) {
