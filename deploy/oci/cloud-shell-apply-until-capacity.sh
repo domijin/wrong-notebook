@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# 等到本地晚间窗口再 Apply Resource Manager stack（非高峰容量更好）。
+# Cloud Shell / Resource Manager 兜底重试脚本（若本机有 OCI API 密钥，优先用 hunt-instance.py）。
 # 用法:
 #   ./cloud-shell-apply-until-capacity.sh
 # 环境变量:
-#   LOCAL_TZ=America/Los_Angeles     # 按此时区算目标时刻
-#   TARGET_HOUR=22 TARGET_MINUTE=30  # 默认 22:30（午夜前）
+#   CONTINUOUS=0                     # 设为 1 时 24/7 连续以 CONTINUOUS_INTERVAL_SEC 间隔重试
+#   CONTINUOUS_INTERVAL_SEC=120      # 连续模式下的间隔秒数
+#   LOCAL_TZ=America/Los_Angeles     # 按此时区算目标时刻（仅窗口模式）
+#   TARGET_HOUR=22 TARGET_MINUTE=30  # 默认 22:30（仅窗口模式）
 #   JITTER_SEC=600                   # 目标前后随机抖动（默认 ±10 分钟）
 #   WINDOW_RETRIES=8                 # 窗口内连续尝试次数
 #   WINDOW_INTERVAL_SEC=300          # 窗口内间隔（默认 5 分钟）
 #   MAX_NIGHTS=14                    # 最多跨多少个晚上
-# 只对 Out of capacity / 429 TooManyRequests 重试；其它错误直接退出。
+# 只对 Out of capacity / 429 TooManyRequests / 临时网络抖动重试；其它永久错误直接退出。
 
 set -euo pipefail
 
 STACK_ID="${STACK_ID:-ocid1.ormstack.oc1.us-sanjose-1.amaaaaaas7aq4diax3z2x64jn3tjgy66ci5yirqu2rurqezl4dx5udibsdaq}"
 REGION="${REGION:-us-sanjose-1}"
+CONTINUOUS="${CONTINUOUS:-0}"
+CONTINUOUS_INTERVAL_SEC="${CONTINUOUS_INTERVAL_SEC:-120}"
 LOCAL_TZ="${LOCAL_TZ:-America/Los_Angeles}"
 TARGET_HOUR="${TARGET_HOUR:-22}"
 TARGET_MINUTE="${TARGET_MINUTE:-30}"
@@ -34,7 +38,7 @@ need_oci() {
 }
 
 # 距下次「TARGET_HOUR:TARGET_MINUTE ± jitter」还有多少秒（按 LOCAL_TZ）
-seconds_until_next_midnight_slot() {
+seconds_until_next_window_slot() {
   local now_epoch target_epoch now_hm jitter
   now_epoch="$(TZ="$LOCAL_TZ" date +%s)"
   jitter=$(( RANDOM % (JITTER_SEC * 2 + 1) - JITTER_SEC ))
@@ -65,31 +69,17 @@ seconds_until_next_midnight_slot() {
   log "local now=$now_hm; next slot in $(( target_epoch - now_epoch ))s (~$(TZ="$LOCAL_TZ" date -r "$target_epoch" '+%Y-%m-%d %H:%M %Z' 2>/dev/null || TZ="$LOCAL_TZ" date -d "@$target_epoch" '+%Y-%m-%d %H:%M %Z'))" >&2
 }
 
-wait_job() {
-  local job_id="$1"
-  local state=""
-  while true; do
-    state="$(oci resource-manager job get --job-id "$job_id" --region "$REGION" \
-      --query 'data."lifecycle-state"' --raw-output 2>/dev/null || true)"
-    case "$state" in
-      SUCCEEDED) echo "$state"; return 0 ;;
-      FAILED|CANCELED) echo "$state"; return 1 ;;
-      *) sleep 15 ;;
-    esac
-  done
-}
-
 job_error_text() {
   local job_id="$1"
   oci resource-manager job get --job-id "$job_id" --region "$REGION" \
     --query 'data."failure-details"' --raw-output 2>/dev/null || true
-  oci resource-manager job get-job-logs --job-id "$job_id" --region "$REGION" \
+  oci resource-manager job get-job-logs --job-id "$job_id" --region "$REGION" --all \
     --query 'data[*].message' --raw-output 2>/dev/null | tail -n 40 || true
 }
 
 is_retryable_error() {
   local text="$1"
-  grep -qiE 'out of (host )?capacity|InternalError.*capacity|TooManyRequests|Too many requests|429' <<<"$text"
+  grep -qiE 'out of (host )?capacity|InternalError.*capacity|TooManyRequests|Too many requests|429|RequestException|ConnectionError|timed out|Temporary failure in name resolution|Could not resolve host|502 Bad Gateway|503 Service|504 Gateway' <<<"$text"
 }
 
 run_one_apply() {
@@ -98,6 +88,7 @@ run_one_apply() {
   log "create APPLY job ($name)"
 
   job_json="$(oci resource-manager job create-apply-job \
+    --no-retry \
     --stack-id "$STACK_ID" \
     --execution-plan-strategy AUTO_APPROVED \
     --display-name "$name" \
@@ -108,30 +99,17 @@ run_one_apply() {
     --max-wait-seconds 3600 \
     2>&1)" || true
 
-  job_id="$(grep -oE 'ocid1.ormjob[.a-z0-9-]+' <<<"$job_json" | head -n1 || true)"
+  job_id="$(grep -oE 'ocid1\.ormjob\.[.a-z0-9-]+' <<<"$job_json" | head -n1 || true)"
 
   if [[ -z "$job_id" ]]; then
     if is_retryable_error "$job_json"; then
-      log "no job id (rate limit / transient) — treat as retryable"
+      log "no job id (rate limit / transient network) — treat as retryable"
       printf '%s\n' "$job_json" | tail -n 15
       return 1
     fi
-    job_id="$(oci resource-manager job create-apply-job \
-      --stack-id "$STACK_ID" \
-      --execution-plan-strategy AUTO_APPROVED \
-      --display-name "$name" \
-      --region "$REGION" \
-      --query 'data.id' --raw-output 2>&1)" || true
-    if ! grep -qE '^ocid1\.ormjob' <<<"$job_id"; then
-      log "fallback create failed — treat as retryable"
-      printf '%s\n' "$job_id" | tail -n 15
-      return 1
-    fi
-    log "job=$job_id waiting..."
-    if wait_job "$job_id"; then
-      log "SUCCESS: apply job succeeded ($job_id)"
-      return 0
-    fi
+    log "ERROR: create returned no job id; stop rather than risk a duplicate apply"
+    printf '%s\n' "$job_json" | tail -n 15
+    exit 2
   else
     state="$(oci resource-manager job get --job-id "$job_id" --region "$REGION" \
       --query 'data."lifecycle-state"' --raw-output)"
@@ -154,14 +132,30 @@ run_one_apply() {
 }
 
 need_oci
+
+if [[ "$CONTINUOUS" == "1" ]]; then
+  log "stack=$STACK_ID region=$REGION mode=continuous interval=${CONTINUOUS_INTERVAL_SEC}s"
+  attempt=1
+  while true; do
+    log "continuous attempt #$attempt"
+    if run_one_apply; then
+      exit 0
+    fi
+    jitter=$(( RANDOM % 31 ))
+    sleep_sec=$(( CONTINUOUS_INTERVAL_SEC + jitter ))
+    log "retryable miss — sleeping ${sleep_sec}s"
+    sleep "$sleep_sec"
+    attempt=$((attempt + 1))
+  done
+fi
+
 log "stack=$STACK_ID region=$REGION tz=$LOCAL_TZ target=${TARGET_HOUR}:$(printf '%02d' "$TARGET_MINUTE") ±${JITTER_SEC}s window_retries=$WINDOW_RETRIES max_nights=$MAX_NIGHTS"
 
 night=1
 while (( night <= MAX_NIGHTS )); do
-  wait_sec="$(seconds_until_next_midnight_slot)"
-  # seconds_until 把诊断打到 stderr；stdout 只有数字
+  wait_sec="$(seconds_until_next_window_slot)"
   wait_sec="$(printf '%s' "$wait_sec" | tail -n1)"
-  log "night $night/$MAX_NIGHTS: sleeping ${wait_sec}s until near midnight ($LOCAL_TZ)"
+  log "night $night/$MAX_NIGHTS: sleeping ${wait_sec}s until ${TARGET_HOUR}:$(printf '%02d' "$TARGET_MINUTE") ($LOCAL_TZ)"
   sleep "$wait_sec"
 
   attempt=1
@@ -170,7 +164,7 @@ while (( night <= MAX_NIGHTS )); do
     if run_one_apply; then
       exit 0
     fi
-    log "retryable miss in midnight window (capacity/429)"
+    log "retryable miss in target window (capacity/429/transient)"
     if (( attempt < WINDOW_RETRIES )); then
       log "sleep ${WINDOW_INTERVAL_SEC}s then retry in-window"
       sleep "$WINDOW_INTERVAL_SEC"
@@ -178,7 +172,7 @@ while (( night <= MAX_NIGHTS )); do
     attempt=$((attempt + 1))
   done
 
-  log "midnight window exhausted — wait for next night"
+  log "window exhausted — wait for next night"
   night=$((night + 1))
 done
 

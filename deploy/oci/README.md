@@ -1,65 +1,54 @@
-# OCI Always Free A1（Resource Manager 重试）
+# OCI Always Free A1（Direct Compute SDK + Resource Manager 兜底）
 
-San Jose 的 `VM.Standard.A1.Flex` 经常 `Out of capacity`。控制台会话还会自动登出。更稳的做法是：**Save as stack**，在 **Cloud Shell** 里定时 Apply。
+San Jose（`us-sanjose-1`）的 `VM.Standard.A1.Flex` 经常 `Out of host capacity`。
+抢占释放出来的容量窗口往往只有几十秒到几分钟，且该租户的 Always Free A1 配额为 **2 OCPU / 12 GB**。
 
-## 当前 stack
+## 当前配置
 
 | 项 | 值 |
 |----|-----|
-| Name | `instance-20261107-1120` |
-| Region | `us-sanjose-1` |
+| Region / AD | `us-sanjose-1` / `DAlc:US-SANJOSE-1-AD-1` |
 | Stack OCID | `ocid1.ormstack.oc1.us-sanjose-1.amaaaaaas7aq4diax3z2x64jn3tjgy66ci5yirqu2rurqezl4dx5udibsdaq` |
-| Shape | A1.Flex **1 OCPU / 6 GB**（建好后可改成 2/12） |
-| Image | Canonical Ubuntu 24.04 |
+| Shape | `VM.Standard.A1.Flex`（优先 **2 OCPU / 12 GB**，兜底 **1 OCPU / 6 GB**） |
+| Image | Canonical Ubuntu 24.04 (`ocid1.image.oc1.us-sanjose-1.aaaaaaaahvyjgcnzioecv3gguwui7mq5a4fcjol7b2q54cwvwatmhx2ducoq`) |
 | Subnet | `subnet-20261105-2151` |
+| Public IP | Direct SDK 创建时直接 `assign_public_ip=true`；若缺失会自动补配 Ephemeral Public IP |
 | SSH | 两把 ed25519（icloud + macbook-life） |
 
-### 注意：Public IP
+## 方案 A（推荐，常驻机器 / launchd）：`hunt-instance.py`
 
-Save as stack 时配置里是 **`assignPublicIp: false`**。实例建好后若不能 SSH：
+相比旧的 Resource Manager 方案（每次申请约 39 秒、每晚 22:30 仅试 8 次），`hunt-instance.py` 直接调用 OCI Python SDK：
 
-1. 控制台打开该实例 → **Attached VNICs** → 编辑 VNIC → 分配 **Ephemeral public IP**，或  
-2. 编辑 stack 的 Terraform，把 `assign_public_ip` 改成 `true` 后再 Apply。
+- **24/7 混合探测**：每 `25s ± 5s` 用 `create_compute_capacity_report`（单次 ~0.12s）同时检查 3 个 Fault Domain 的 `2/12` 与 `1/6` 容量；命中 `AVAILABLE` 立刻 `launch_instance`（~0.65s）。同时每 4 轮（约 100s）执行一次无 FD 限定的直接 `launch_instance` 兜底。
+- **幂等防重复**：启动及异常恢复前检查现有非 `TERMINATED` A1 实例，并携带 `opc_retry_token`。
+- **自适应限流退避**：禁用 SDK 隐式重试（`NoneRetryStrategy`），遇到 `429 TooManyRequests` 时自动指数退避并拉大轮询间隔；对网络抖动自动重试不崩溃退出。
+- **自动校验就绪**：实例 `RUNNING` 后校验公网 IP、探测 TCP/22，并发送 macOS 桌面通知。
 
-## Cloud Shell 轻量重试
+本地调试：
 
-1. 控制台右上角打开 **Cloud Shell**
-2. 上传或粘贴 `cloud-shell-apply-until-capacity.sh`
-3. 运行：
+```bash
+./deploy/oci/hunt-instance.py --dry-run
+./deploy/oci/hunt-instance.py --once
+```
+
+## 方案 B（Cloud Shell 兜底）：`cloud-shell-apply-until-capacity.sh`
+
+如果在无持久化 API 密钥的 Cloud Shell 中使用 Resource Manager stack：
 
 ```bash
 chmod +x cloud-shell-apply-until-capacity.sh
-./cloud-shell-apply-until-capacity.sh
+CONTINUOUS=1 CONTINUOUS_INTERVAL_SEC=120 ./cloud-shell-apply-until-capacity.sh
 ```
 
-默认：**每约 30 分钟** Apply 一次，最多 48 次（约 24 小时）；只对 capacity 错误重试。
-
-常用覆盖：
+若仍需 `ensure-public-ip.py` 单独补配公网 IP：
 
 ```bash
-INTERVAL_SEC=3600 MAX_ATTEMPTS=24 ./cloud-shell-apply-until-capacity.sh   # 每小时
-STACK_ID=ocid1.ormstack... ./cloud-shell-apply-until-capacity.sh          # 换 stack
-```
-
-一次性手动 Apply：
-
-```bash
-oci resource-manager job create-apply-job \
-  --stack-id ocid1.ormstack.oc1.us-sanjose-1.amaaaaaas7aq4diax3z2x64jn3tjgy66ci5yirqu2rurqezl4dx5udibsdaq \
-  --execution-plan-strategy AUTO_APPROVED \
-  --region us-sanjose-1
-```
-
-可选：先看容量（有也不保证立刻能开）：
-
-```bash
-# 先查 AD 名
-oci iam availability-domain list --compartment-id <tenancy_ocid> --region us-sanjose-1
+python3 deploy/oci/ensure-public-ip.py
 ```
 
 ## 建好之后
 
-1. 确认有 Public IP（或装好 Tailscale）
-2. `ssh -i <key> ubuntu@<public-ip>`（Ubuntu 用户一般是 `ubuntu`）
-3. 需要时把 shape 改成 **2 OCPU / 12 GB**
-4. 按仓库 `deploy/README.md` 部署 wrong-notebook
+1. 确认 Public IP 与 TCP/22 已通（或装好 Tailscale）
+2. `ssh -i <key> ubuntu@<public-ip>`
+3. 若拿到的是 `1 OCPU / 6 GB`，按需调整到 **2 OCPU / 12 GB**
+4. 按仓库 `deploy/README.md` 部署 `wrong-notebook`
