@@ -49,7 +49,7 @@ export const translations = {
             },
         },
         app: {
-            title: "Smart Error Notebook",
+            title: "Study Note",
             subtitle: "AI-powered analysis and intelligent review",
             dragDrop: "Drag and drop an image here, or click to browse",
             analyzing: "AI is analyzing...",
@@ -75,10 +75,10 @@ export const translations = {
             textInputTip: "After entering the question, AI will automatically solve and generate analysis",
             directEntry: "Direct Entry",
             directEntryHint: "Type the question content directly (Markdown + LaTeX supported)",
-            appName: "AI Notebook",
-            appNameShort: "AI Notebook",
+            appName: "Study Note",
+            appNameShort: "Study Note",
             appDescription: "An AI-powered system for organising, analysing and reviewing your mistakes",
-            appleWebAppTitle: "AI Notebook",
+            appleWebAppTitle: "Study Note",
         },
         wrongAnswerStats: {
             title: "Wrong Answer Statistics",
@@ -393,7 +393,7 @@ export const translations = {
                 title: "About",
                 version: "Version",
                 github: "GitHub Repository",
-                desc: "Smart Error Notebook - AI-powered learning assistant",
+                desc: "Study Note - AI-powered learning assistant",
                 releaseNotes: "Release Notes",
                 feedback: "Feedback",
                 copyright: "© 2025 Wttwins. All rights reserved.",
@@ -610,7 +610,7 @@ export const translations = {
             seniorHigh: "Senior High",
             university: "University",
             login: {
-                title: "Login to Wrong Notebook",
+                title: "Sign in to Study Note",
                 failed: "Login failed, please check your credentials",
                 tooManyAttempts: "Too many failed attempts. This account is temporarily locked, please try again later.",
                 error: "An error occurred, please try again",
@@ -716,7 +716,7 @@ export const translations = {
             translateFailedSome: "{count} item(s) could not be translated.",
             translatedBadge: "Translated",
         },
-        appTitle: "AI Notebook",
+        appTitle: "Study Note",
     },
     zh: {
         common: {
