@@ -124,6 +124,12 @@ are kept.
    ```
    With `restrict`, the key cannot open a shell or forward ports, and any
    command it asks for runs the snapshot instead.
+   The OCI host uses a root-owned variant, so the SSH user cannot change the
+   script: `sudo install -m 755 deploy/backup/snapshot.sh
+   /usr/local/sbin/wrong-notebook-snapshot.sh`, a sudoers rule that lets the
+   SSH user run only that script without a password, and
+   `command="sudo -n APP_DIR=/home/<user>/wrong-notebook /usr/local/sbin/wrong-notebook-snapshot.sh",restrict …`
+   in `authorized_keys`.
 3. On the backup Mac, copy `deploy/backup/pull-backup.sh` to
    `~/services/wrong-notebook-backup/`, record the host key
    (`ssh-keyscan <app-host> >> ~/.ssh/known_hosts`), run it once with
