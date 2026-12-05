@@ -1,5 +1,7 @@
 # OCI Always Free A1（Direct Compute SDK + Resource Manager 兜底）
 
+> **现状（2026-12-05）：** 实例已建好并在运行（2026-11-28 创建），wrong-notebook 自 2026-11 底起运行在这台 VM 上，经 Cloudflare Tunnel 对外；之前的 WSL 主机已不再运行它。2026-12-04 已调整到 **4 OCPU / 24 GB**（Always Free 上限），系统为 Ubuntu 26.04.1。访问方式见 `deploy/HOSTS.md`。下面的抢占脚本只在需要重建实例时使用。
+
 San Jose（`us-sanjose-1`）的 `VM.Standard.A1.Flex` 经常 `Out of host capacity`。
 抢占释放出来的容量窗口往往只有几十秒到几分钟，且该租户的 Always Free A1 配额为 **2 OCPU / 12 GB**。
 
